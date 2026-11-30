@@ -203,14 +203,30 @@ object AudiusProvider : MusicProvider {
         )
     }
 
-    private fun tracks(root: JSONObject): List<Track> {
+    private fun tracks(root: JSONObject, query: String = ""): List<Track> {
         val data = root.optJSONArray("data") ?: root.optJSONArray("results") ?: JSONArray()
-        return data.objects().map(::track)
+        val terms = query.lowercase().split(Regex("\\s+")).filter { it.length > 1 }
+        val noise = Regex("\\b(remix|remixed|bootleg|mashup|nightcore|slowed|sped up|8d audio|karaoke|cover version|loop|teaser|preview|snippet)\\b", RegexOption.IGNORE_CASE)
+        return data.objects()
+            .filter { o ->
+                val title = o.optString("title")
+                val duration = o.optLong("duration")
+                o.optBoolean("is_streamable", false) && duration in 60..900 &&
+                    (!noise.containsMatchIn(title) || terms.any { it in setOf("remix", "cover", "karaoke", "instrumental") })
+            }
+            .sortedByDescending { o ->
+                val title = o.optString("title").lowercase()
+                val artist = (o.optJSONObject("user")?.optString("name") ?: "").lowercase()
+                val relevance = terms.sumOf { term -> (if (title.contains(term)) 5 else 0) + (if (artist.contains(term)) 2 else 0) }
+                relevance * 1_000_000L + o.optLong("play_count") + o.optLong("favorite_count") * 5 + o.optLong("repost_count") * 5
+            }
+            .take(30)
+            .map(::track)
     }
 
     override suspend fun search(q: String, limit: Int): SearchResults {
-        val root = JSONObject(Http.get("$B/tracks/search?query=${e(q)}&limit=$limit"))
-        val found = tracks(root)
+        val root = JSONObject(Http.get("$B/tracks/search?query=${e(q)}&sort_method=relevant&limit=${limit.coerceAtMost(50)}"))
+        val found = tracks(root, q)
         return SearchResults(
             tracks = found,
             albums = found.filter { it.albumId != null }.distinctBy { it.albumId }
