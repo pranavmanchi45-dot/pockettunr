@@ -19,9 +19,9 @@ interface MusicProvider {
 }
 
 object Providers {
-    private val everything: List<MusicProvider> get() = listOf(ITunesProvider, JamendoProvider)
+    private val everything: List<MusicProvider> get() = listOf(ITunesProvider, AudiusProvider, JamendoProvider)
     val enabled: List<MusicProvider>
-        get() = listOf<MusicProvider>(ITunesProvider) + if (Prefs.jamendoId.isNotBlank()) listOf(JamendoProvider) else emptyList()
+        get() = listOf<MusicProvider>(ITunesProvider, AudiusProvider) + if (Prefs.jamendoId.isNotBlank()) listOf(JamendoProvider) else emptyList()
 
     fun byId(id: String): MusicProvider = everything.first { it.id == id }
 
@@ -29,7 +29,13 @@ object Providers {
         val results = enabled.map { p -> async { runCatching { p.search(q) } } }.awaitAll()
         val ok = results.mapNotNull { it.getOrNull() }
         if (ok.isEmpty()) throw (results.firstOrNull()?.exceptionOrNull() ?: IOException("Search failed"))
-        SearchResults(ok.flatMap { it.tracks }, ok.flatMap { it.albums }, ok.flatMap { it.artists })
+        // Prefer full-length sources when the same song appears in more than one catalogue.
+        val tracks = ok.flatMap { it.tracks }
+            .sortedBy { when (it.provider) { "audius" -> 0; "jamendo" -> 1; else -> 2 } }
+            .distinctBy { "${it.title.trim().lowercase()}|${it.artist.trim().lowercase()}" }
+        val albums = ok.flatMap { it.albums }.distinctBy { "${it.provider}:${it.id}" }
+        val artists = ok.flatMap { it.artists }.distinctBy { "${it.provider}:${it.id}" }
+        SearchResults(tracks, albums, artists)
     }
 }
 
@@ -161,4 +167,63 @@ object JamendoProvider : MusicProvider {
 
     override suspend fun albumTracks(albumId: String) = list("album_id=$albumId")
     override suspend fun artistTracks(artistId: String) = list("artist_id=$artistId&order=popularity_total")
+}
+
+
+/** Audius public catalogue. Search is read-only; playback uses Audius' track stream endpoint. */
+object AudiusProvider : MusicProvider {
+    override val id = "audius"
+    override val name = "Audius"
+
+    private const val B = "https://api.audius.co/v1"
+    private fun e(s: String) = URLEncoder.encode(s, "UTF-8")
+
+    private fun track(o: JSONObject): Track {
+        val user = o.optJSONObject("user") ?: JSONObject()
+        val artwork = o.optJSONObject("artwork")
+        val streamable = o.optBoolean("is_streamable", false)
+        val trackId = o.optString("id")
+        val userId = user.optString("id").ifEmpty { null }
+        val albumId = o.optString("album_id").ifEmpty { null }
+        return Track(
+            key = "audius:$trackId",
+            title = o.optString("title"),
+            artist = user.optString("name").ifEmpty { o.optString("artist_name", "Unknown artist") },
+            album = o.optString("album_name"),
+            artwork = artwork?.optString("480x480").orEmpty().ifEmpty {
+                artwork?.optString("150x150").orEmpty()
+            }.ifEmpty { null },
+            streamUrl = if (streamable && trackId.isNotEmpty()) "$B/tracks/$trackId/stream" else null,
+            downloadUrl = null,
+            durationMs = o.optLong("duration") * 1000L,
+            genre = o.optString("genre"),
+            albumId = albumId,
+            artistId = userId,
+            provider = id
+        )
+    }
+
+    private fun tracks(root: JSONObject): List<Track> {
+        val data = root.optJSONArray("data") ?: root.optJSONArray("results") ?: JSONArray()
+        return data.objects().map(::track)
+    }
+
+    override suspend fun search(q: String, limit: Int): SearchResults {
+        val root = JSONObject(Http.get("$B/tracks/search?query=${e(q)}&limit=$limit"))
+        val found = tracks(root)
+        return SearchResults(
+            tracks = found,
+            albums = found.filter { it.albumId != null }.distinctBy { it.albumId }
+                .map { AlbumItem(it.albumId!!, id, it.album, it.artist, it.artwork) },
+            artists = found.filter { it.artistId != null }.distinctBy { it.artistId }
+                .map { ArtistItem(it.artistId!!, id, it.artist) }
+        )
+    }
+
+    override suspend fun albumTracks(albumId: String): List<Track> = emptyList()
+
+    override suspend fun artistTracks(artistId: String): List<Track> {
+        val root = JSONObject(Http.get("$B/users/${e(artistId)}/tracks?limit=25"))
+        return tracks(root)
+    }
 }
