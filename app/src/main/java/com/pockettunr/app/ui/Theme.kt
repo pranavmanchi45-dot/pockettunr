@@ -8,11 +8,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 
-val Red = Color(0xFFE50914)
-val Black = Color(0xFF000000)
-val Charcoal = Color(0xFF161618)
-val Surface2 = Color(0xFF242427)
-val Grey = Color(0xFF9E9EA6)
+val Red = Color(0xFFD51B86)
+val Black = Color(0xFF4B0754)
+val Charcoal = Color(0xFF741267)
+val Surface2 = Color(0xFF8B176F)
+val Grey = Color(0xFFE4B9DA)
 
 @Composable
 fun PocketTunrTheme(content: @Composable () -> Unit) {
