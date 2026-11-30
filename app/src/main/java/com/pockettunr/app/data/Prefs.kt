@@ -21,7 +21,7 @@ object Prefs {
         sp = c.getSharedPreferences("prefs", Context.MODE_PRIVATE)
         name = sp.getString("name", "") ?: ""
         jamendoId = sp.getString("jamendo", "") ?: ""
-        quality = sp.getString("quality", "high") ?: "high"
+        quality = when (sp.getString("quality", "mp32")) { "low" -> "mp31"; "high" -> "mp32"; "mp31", "mp32", "ogg", "flac" -> sp.getString("quality", "mp32") ?: "mp32"; else -> "mp32" }
         country = sp.getString("country", null) ?: Locale.getDefault().country.ifEmpty { "US" }
     }
 
