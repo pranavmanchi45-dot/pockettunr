@@ -133,7 +133,7 @@ object JamendoProvider : MusicProvider {
 
     private fun url(path: String, params: String) =
         "https://api.jamendo.com/v3.0/$path/?client_id=${e(Prefs.jamendoId)}&format=json&limit=25" +
-            "&audioformat=${Prefs.audioFormat}&audiodlformat=${Prefs.mp3Format}&imagesize=500&$params"
+            "&audioformat=${Prefs.audioFormat}&audiodlformat=${Prefs.audioFormat}&imagesize=500&$params"
 
     private fun track(o: JSONObject) = Track(
         key = "jamendo:${o.getString("id")}", title = o.optString("name"), artist = o.optString("artist_name"),
