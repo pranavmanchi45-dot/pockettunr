@@ -22,3 +22,46 @@ footer{background:#64105f;border-top:1px solid #d95bad88}
 .timeline input,.volume input{accent-color:#f39a39}
 .track button,.now button{color:#ffc0df}
 .empty{background:#751269;border-color:#df78bd;color:#f4c8e8}
+
+
+/* POCKET TUNR — MONOLITH × CHROMA editorial redesign */
+@import url('https://fonts.googleapis.com/css2?family=Michroma&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--bg:#080808;--red:#b5e64b;--muted:#92909b;--white:#f5f5f0;--lime:#b5e64b;--magenta:#e51b9b;--violet:#6525b8;--cyan:#00d9ff}
+body{background:radial-gradient(ellipse at 68% 5%,#3b1244 0%,#15101b 34%,#080808 72%);color:var(--white);font-family:'Manrope',sans-serif}
+.sidebar{background:rgba(8,8,8,.94);border-right:1px solid #ffffff18;backdrop-filter:blur(22px)}
+.brand{font-family:'Michroma','Space Grotesk',sans-serif;letter-spacing:1.8px;font-size:12px}
+.brand i{background:var(--lime);color:#080808;border-radius:4px;transform:rotate(-8deg)}
+.brand b,header b{color:var(--lime)}
+.nav{border-radius:4px;letter-spacing:.4px;position:relative}
+.nav.active,.nav:hover{background:linear-gradient(100deg,#b5e64b24,#e51b9b14);color:#fff;border-left:3px solid var(--lime)}
+.hero{position:relative;background:linear-gradient(115deg,#151019 0%,#211127 48%,#3b1244 100%);border:1px solid #b5e64b44;border-radius:4px;min-height:300px}
+.hero:after{content:"";position:absolute;right:8%;top:-40%;width:330px;height:330px;border:1px solid #b5e64b66;border-radius:50%;box-shadow:0 0 0 24px #e51b9b12,0 0 0 55px #00d9ff0c,0 0 90px #e51b9b44;pointer-events:none}
+h1,h2,.page-title{font-family:'Michroma','Space Grotesk',sans-serif;text-transform:uppercase}
+h1{font-size:clamp(34px,4.3vw,58px);line-height:1.15;letter-spacing:-2px}
+h1 em{color:var(--lime);font-style:normal}
+.hero>div:first-child>small,section>small{color:var(--lime);letter-spacing:2.5px}
+.primary,.search button{background:var(--lime);color:#080808;border-radius:3px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.vinyl{background:repeating-radial-gradient(circle,#090909 0 7px,#24202b 8px 9px);border:10px solid #34303a;box-shadow:0 0 0 1px #b5e64b66,0 0 70px #e51b9b55}
+.vinyl span{font-family:'Michroma',sans-serif}
+.tiles{gap:14px}
+.tiles button,.setting{background:linear-gradient(145deg,#17141d,#0e0d12);border:1px solid #ffffff20;border-radius:4px;transition:transform .2s,border-color .2s}
+.tiles button:hover{background:#201728;border-color:#b5e64b;transform:translateY(-4px)}
+.art{border-radius:2px;letter-spacing:1px}
+.a1{background:linear-gradient(135deg,#e51b9b,#6525b8)}.a2{background:linear-gradient(135deg,#00d9ff,#173a73)}.a3{background:linear-gradient(135deg,#b5e64b,#236b5d)}.a4{background:linear-gradient(135deg,#6525b8,#17121d)}
+.heading h2{font-size:18px;letter-spacing:-.5px}
+.search{background:#15121a;border:1px solid #ffffff25;border-radius:4px}
+.search span{color:var(--lime)}
+.search button{border-radius:2px}
+.chips button{background:#17141d;border:1px solid #ffffff26;border-radius:2px;color:#ddd}
+.chips button:hover{border-color:var(--lime);color:var(--lime)}
+.track{border-bottom:1px solid #ffffff16}
+.track:hover{background:linear-gradient(90deg,#b5e64b12,#e51b9b0c);border-radius:2px}
+.track button,.now button{color:var(--lime)}
+footer{background:rgba(12,10,15,.94);border-top:1px solid #b5e64b55;backdrop-filter:blur(24px)}
+.cover{border-radius:3px;background:linear-gradient(135deg,var(--magenta),var(--violet),var(--cyan));box-shadow:0 0 24px #e51b9b33}
+.controls .play{background:var(--lime);color:#080808;border-radius:3px}
+.timeline input,.volume input{accent-color:var(--lime)}
+.empty{background:#121016;border:1px dashed #ffffff30;border-radius:3px;color:#aaa}
+.avatar{background:#20152a;border:1px solid #b5e64b;color:var(--lime)}
+.setting input{border-radius:3px}
+@media(max-width:1000px){.hero:after{right:-10%;opacity:.6}}
