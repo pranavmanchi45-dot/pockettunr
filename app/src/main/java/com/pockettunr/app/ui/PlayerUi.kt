@@ -39,7 +39,7 @@ fun MiniPlayer() {
     Column(Modifier.fillMaxWidth().background(Surface2).clickable { Nav.fullPlayer = true }) {
         LinearProgressIndicator(
             progress = { if (Playback.duration > 0) (Playback.position.toFloat() / Playback.duration).coerceIn(0f, 1f) else 0f },
-            modifier = Modifier.fillMaxWidth().height(2.dp), color = Red, trackColor = Charcoal
+            modifier = Modifier.fillMaxWidth().height(2.dp), color = Color(0xFFF39A39), trackColor = Charcoal
         )
         Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Art(t.artwork, Modifier.size(44.dp), 6.dp)
@@ -67,11 +67,11 @@ fun FullPlayer() {
     var drag by remember { mutableStateOf<Float?>(null) }
     val scale by animateFloatAsState(if (Playback.playing) 1f else 0.9f, tween(500), label = "art")
     val dur = Playback.duration.coerceAtLeast(1L).toFloat()
-    val sliderColors = SliderDefaults.colors(thumbColor = Red, activeTrackColor = Red, inactiveTrackColor = Surface2)
+    val sliderColors = SliderDefaults.colors(thumbColor = Color(0xFFF39A39), activeTrackColor = Color(0xFFF39A39), inactiveTrackColor = Surface2)
 
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF3B070B), Black)))
+            .background(Brush.verticalGradient(listOf(Color(0xFFB51A83), Color(0xFF4B0754))))
             .padding(horizontal = 24.dp)
     ) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -96,7 +96,7 @@ fun FullPlayer() {
                 )
             }
             IconButton({ Library.toggleLike(t) }) {
-                Icon(if (Library.isLiked(t)) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, "Like", tint = Red)
+                Icon(if (Library.isLiked(t)) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, "Like", tint = Color(0xFFF39A39))
             }
         }
 
@@ -115,7 +115,7 @@ fun FullPlayer() {
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             IconButton({ Playback.toggleShuffle() }) { Icon(Icons.Filled.Shuffle, "Shuffle", tint = if (Playback.shuffle) Red else Grey) }
             IconButton({ Playback.previous() }, Modifier.size(56.dp)) { Icon(Icons.Filled.SkipPrevious, "Previous", Modifier.size(36.dp)) }
-            Box(Modifier.size(72.dp).clip(CircleShape).background(Red).clickable { Playback.toggle() }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(72.dp).clip(CircleShape).background(Color(0xFFF39A39)).clickable { Playback.toggle() }, contentAlignment = Alignment.Center) {
                 if (Playback.buffering) CircularProgressIndicator(color = Color.White, modifier = Modifier.size(34.dp), strokeWidth = 3.dp)
                 else Icon(if (Playback.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, "Play/Pause", Modifier.size(40.dp))
             }
