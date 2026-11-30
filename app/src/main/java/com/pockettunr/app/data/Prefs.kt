@@ -12,10 +12,10 @@ object Prefs {
 
     var name by mutableStateOf("")
     var jamendoId by mutableStateOf("")
-    var quality by mutableStateOf("high") // "high" or "low"
+    var quality by mutableStateOf("mp32") // Jamendo format: mp31, mp32, ogg, flac
     var country by mutableStateOf("US")
 
-    val mp3Format get() = if (quality == "low") "mp31" else "mp32"
+    val audioFormat get() = quality.takeIf { it in setOf("mp31", "mp32", "ogg", "flac") } ?: "mp32"
 
     fun init(c: Context) {
         sp = c.getSharedPreferences("prefs", Context.MODE_PRIVATE)
