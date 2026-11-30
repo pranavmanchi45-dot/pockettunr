@@ -299,7 +299,7 @@ object ArchiveProvider : MusicProvider {
     override suspend fun search(q: String, limit: Int): SearchResults = coroutineScope {
         val phrase = q.trim().replace("\\", " ").replace("\"", " ")
         if (phrase.isBlank()) return@coroutineScope SearchResults(emptyList(), emptyList(), emptyList())
-        val query = "mediatype:audio AND \"$phrase\""
+        val query = "mediatype:audio AND licenseurl:*creativecommons.org* AND \"$phrase\""
         val url = "$SEARCH?q=${e(query)}&fl[]=identifier&fl[]=title&fl[]=creator&rows=${limit.coerceIn(1, 20)}&page=1&output=json"
         val docs = JSONObject(Http.get(url)).optJSONObject("response")?.optJSONArray("docs") ?: JSONArray()
         val found = (0 until docs.length()).mapNotNull { docs.optJSONObject(it) }
