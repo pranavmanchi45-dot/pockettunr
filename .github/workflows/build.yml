@@ -1,7 +1,7 @@
 name: Build Pocket Tunr (Android APK + Windows EXE)
 on:
   push:
-    branches: [main]
+    branches: [main, feature/multi-provider-search]
   workflow_dispatch:
 jobs:
   android-apk:
