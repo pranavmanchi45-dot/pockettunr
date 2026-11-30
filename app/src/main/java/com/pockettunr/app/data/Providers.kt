@@ -19,9 +19,9 @@ interface MusicProvider {
 }
 
 object Providers {
-    private val everything: List<MusicProvider> get() = listOf(ITunesProvider, AudiusProvider, JamendoProvider)
+    private val everything: List<MusicProvider> get() = listOf(ITunesProvider, AudiusProvider, JamendoProvider, ArchiveProvider)
     val enabled: List<MusicProvider>
-        get() = listOf<MusicProvider>(ITunesProvider, AudiusProvider) + if (Prefs.jamendoId.isNotBlank()) listOf(JamendoProvider) else emptyList()
+        get() = listOf<MusicProvider>(ITunesProvider, AudiusProvider, ArchiveProvider) + if (Prefs.jamendoId.isNotBlank()) listOf(JamendoProvider) else emptyList()
 
     fun byId(id: String): MusicProvider = everything.first { it.id == id }
 
@@ -31,7 +31,7 @@ object Providers {
         if (ok.isEmpty()) throw (results.firstOrNull()?.exceptionOrNull() ?: IOException("Search failed"))
         // Prefer full-length sources when the same song appears in more than one catalogue.
         val tracks = ok.flatMap { it.tracks }
-            .sortedBy { when (it.provider) { "audius" -> 0; "jamendo" -> 1; else -> 2 } }
+            .sortedBy { when (it.provider) { "audius" -> 0; "jamendo" -> 1; "archive" -> 2; else -> 3 } }
             .distinctBy { "${it.title.trim().lowercase()}|${it.artist.trim().lowercase()}" }
         val albums = ok.flatMap { it.albums }.distinctBy { "${it.provider}:${it.id}" }
         val artists = ok.flatMap { it.artists }.distinctBy { "${it.provider}:${it.id}" }
@@ -242,4 +242,70 @@ object AudiusProvider : MusicProvider {
         val root = JSONObject(Http.get("$B/users/${e(artistId)}/tracks?limit=25"))
         return tracks(root)
     }
+}
+
+/**
+ * Internet Archive audio provider. Only streams items whose metadata explicitly
+ * declares a Creative Commons or public-domain licence.
+ */
+object ArchiveProvider : MusicProvider {
+    override val id = "archive"
+    override val name = "Internet Archive (licensed / public-domain audio)"
+    private const val SEARCH = "https://archive.org/advancedsearch.php"
+    private const val META = "https://archive.org/metadata"
+    private fun e(s: String) = URLEncoder.encode(s, "UTF-8")
+    private fun plain(v: Any?): String = when (v) {
+        is JSONArray -> (0 until v.length()).mapNotNull { v.optString(it).takeIf { s -> s.isNotBlank() } }.joinToString(", ")
+        is String -> v
+        else -> ""
+    }
+    private fun allowedLicence(url: String): Boolean {
+        val u = url.lowercase()
+        return u.contains("creativecommons.org/publicdomain/zero/1.0") ||
+            u.contains("creativecommons.org/publicdomain/mark/1.0") ||
+            Regex("creativecommons\\.org/licenses/by(-sa|-nd|-nc|-nc-sa|-nc-nd)?/(3\\.0|4\\.0)").containsMatchIn(u)
+    }
+    private fun fileUrl(identifier: String, name: String) =
+        "https://archive.org/download/${e(identifier)}/${e(name).replace("+", "%20")}"
+    private suspend fun item(doc: JSONObject): Track? {
+        val identifier = doc.optString("identifier")
+        if (identifier.isBlank()) return null
+        val root = JSONObject(Http.get("$META/${e(identifier)}"))
+        val md = root.optJSONObject("metadata") ?: return null
+        if (!allowedLicence(md.optString("licenseurl"))) return null
+        val files = root.optJSONArray("files") ?: return null
+        val audio = (0 until files.length()).map { files.optJSONObject(it) ?: JSONObject() }
+            .filter { f ->
+                !f.optBoolean("private", false) &&
+                    listOf(".mp3", ".flac", ".ogg").any { f.optString("name").lowercase().endsWith(it) }
+            }.sortedBy { f ->
+                when {
+                    f.optString("name").endsWith(".mp3", true) -> 0
+                    f.optString("name").endsWith(".ogg", true) -> 1
+                    else -> 2
+                }
+            }.firstOrNull() ?: return null
+        val duration = audio.optString("length").toDoubleOrNull()?.times(1000)?.toLong() ?: 0L
+        if (duration < 60_000L) return null
+        val title = plain(md.opt("title")).ifBlank { plain(doc.opt("title")) }.ifBlank { identifier }
+        val artist = plain(md.opt("creator")).ifBlank { plain(doc.opt("creator")) }.ifBlank { "Internet Archive contributor" }
+        val url = fileUrl(identifier, audio.optString("name"))
+        return Track(
+            key = "archive:$identifier", title = title, artist = artist, album = plain(md.opt("collection")),
+            artwork = "https://archive.org/services/img/${e(identifier)}", streamUrl = url, downloadUrl = url,
+            durationMs = duration, genre = plain(md.opt("subject")), albumId = null, artistId = null, provider = id
+        )
+    }
+    override suspend fun search(q: String, limit: Int): SearchResults = coroutineScope {
+        val phrase = q.trim().replace("\\", " ").replace("\"", " ")
+        if (phrase.isBlank()) return@coroutineScope SearchResults(emptyList(), emptyList(), emptyList())
+        val query = "mediatype:audio AND \"$phrase\""
+        val url = "$SEARCH?q=${e(query)}&fl[]=identifier&fl[]=title&fl[]=creator&rows=${limit.coerceIn(1, 20)}&page=1&output=json"
+        val docs = JSONObject(Http.get(url)).optJSONObject("response")?.optJSONArray("docs") ?: JSONArray()
+        val found = (0 until docs.length()).mapNotNull { docs.optJSONObject(it) }
+            .map { async { runCatching { item(it) }.getOrNull() } }.awaitAll().filterNotNull()
+        SearchResults(found, emptyList(), emptyList())
+    }
+    override suspend fun albumTracks(albumId: String) = search(albumId, 20).tracks
+    override suspend fun artistTracks(artistId: String) = search(artistId, 20).tracks
 }
