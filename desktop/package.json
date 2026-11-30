@@ -1,0 +1,9 @@
+{
+  "name": "pocket-tunr-desktop",
+  "version": "1.0.0",
+  "description": "Pocket Tunr desktop music player",
+  "main": "main.js",
+  "scripts": {"start": "electron .", "dist:win": "electron-builder --win portable"},
+  "devDependencies": {"electron": "^33.2.1", "electron-builder": "^25.1.8"},
+  "build": {"appId": "com.pockettunr.desktop", "productName": "Pocket Tunr", "directories": {"output": "dist"}, "files": ["main.js", "index.html", "styles.css", "renderer.js", "package.json"], "win": {"target": ["portable"], "artifactName": "Pocket-Tunr-${version}.${ext}"}}
+}
