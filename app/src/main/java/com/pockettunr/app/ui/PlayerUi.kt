@@ -39,7 +39,7 @@ fun MiniPlayer() {
     Column(Modifier.fillMaxWidth().background(Surface2).clickable { Nav.fullPlayer = true }) {
         LinearProgressIndicator(
             progress = { if (Playback.duration > 0) (Playback.position.toFloat() / Playback.duration).coerceIn(0f, 1f) else 0f },
-            modifier = Modifier.fillMaxWidth().height(2.dp), color = Color(0xFFF39A39), trackColor = Charcoal
+            modifier = Modifier.fillMaxWidth().height(2.dp), color = Lime, trackColor = Charcoal
         )
         Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Art(t.artwork, Modifier.size(44.dp), 6.dp)
@@ -71,7 +71,7 @@ fun FullPlayer() {
 
     Column(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFFB51A83), Color(0xFF4B0754))))
+            .background(Brush.verticalGradient(listOf(Color(0xFF24112D), Black, Black)))
             .padding(horizontal = 24.dp)
     ) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -91,7 +91,7 @@ fun FullPlayer() {
             Column(Modifier.weight(1f)) {
                 Text(t.title, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    t.artist + if (t.provider == "itunes" && !Downloads.isDownloaded(t)) " • 30s preview" else "",
+                    t.artist + if (t.provider == "itunes") " • metadata only — no full stream" else "",
                     color = Grey, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
