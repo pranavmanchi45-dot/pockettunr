@@ -209,19 +209,19 @@ fun SettingsScreen() {
                 "Jamendo gives free, full-length, Creative-Commons tracks (and allows downloads). Get a free client ID at devportal.jamendo.com, paste it here, and Jamendo results appear in Search and Home.",
                 color = Grey, fontSize = 13.sp
             )
-            Text("Streaming quality (Jamendo)", fontWeight = FontWeight.Bold)
+            Text("Audio format (Jamendo)", fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("high" to "High (VBR ~192k)", "low" to "Low (96k, saves data)").forEach { (v, label) ->
+                listOf("mp31" to "Low · MP3 96k", "mp32" to "High · MP3 VBR", "ogg" to "OGG", "flac" to "FLAC").forEach { (v, label) ->
                     FilterChip(
                         selected = Prefs.quality == v, onClick = { Prefs.quality = v; Prefs.save() }, label = { Text(label) },
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Red, selectedLabelColor = Color.White)
                     )
                 }
             }
-            Text("Apple iTunes previews are a fixed 30-second AAC stream, so this setting doesn't change them.", color = Grey, fontSize = 13.sp)
+            Text("The selected format is requested from Jamendo for new searches. FLAC/OGG are available only when that track provides them. Audius and Internet Archive use the formats supplied by their sources.", color = Grey, fontSize = 13.sp)
             OutlinedButton({ Library.clearSearches(); toast("Search history cleared") }) { Text("Clear search history") }
             Text(
-                "Pocket Tunr only plays audio from authorized sources: Apple iTunes Search API (30s previews) and Jamendo (free licensed music). Tracks without a playable source are marked Unavailable.",
+                "Pocket Tunr only plays audio from authorized sources: Apple iTunes metadata, Audius streams, Jamendo licensed tracks, and Internet Archive items with an explicit Creative Commons or public-domain licence. Tracks without a playable source are marked Unavailable.",
                 color = Grey, fontSize = 13.sp
             )
         }
