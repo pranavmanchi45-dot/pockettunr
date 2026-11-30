@@ -39,10 +39,10 @@ object Providers {
     }
 }
 
-/** Apple iTunes Search API: free, no key. Provides metadata, artwork and 30-second preview streams. No downloads. */
+/** Apple iTunes Search API: free metadata/artwork discovery only. Its 30-second previews are intentionally not playable in Pocket Tunr. */
 object ITunesProvider : MusicProvider {
     override val id = "itunes"
-    override val name = "Apple iTunes (30-second previews)"
+    override val name = "Apple iTunes (metadata only; no full-length stream)"
     private const val B = "https://itunes.apple.com"
 
     private fun e(s: String) = URLEncoder.encode(s, "UTF-8")
@@ -55,7 +55,7 @@ object ITunesProvider : MusicProvider {
             key = "itunes:${o.optLong("trackId")}",
             title = o.optString("trackName"), artist = o.optString("artistName"),
             album = o.optString("collectionName"), artwork = art(o.optString("artworkUrl100")),
-            streamUrl = o.optString("previewUrl").ifEmpty { null }, downloadUrl = null,
+            streamUrl = null, downloadUrl = null, // Metadata/artwork only: never expose a 30-second preview as a full song.
             durationMs = o.optLong("trackTimeMillis"), genre = o.optString("primaryGenreName"),
             albumId = o.optLong("collectionId").takeIf { it != 0L }?.toString(),
             artistId = o.optLong("artistId").takeIf { it != 0L }?.toString(), provider = id
