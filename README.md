@@ -1,12 +1,13 @@
 # Pocket Tunr (com.pockettunr.app)
 
-Black-and-red Android music streaming app. Kotlin, Jetpack Compose, Media3/ExoPlayer.
+MONOLITH × CHROMA: a dark editorial music experience with stretched display typography, acid-lime identity accents, and adaptive magenta/violet/cyan artwork atmosphere. Android uses Kotlin, Jetpack Compose and Media3/ExoPlayer; Windows uses Electron.
 
 ## Music sources (all legitimate)
-- **Apple iTunes Search API** – no key. Real metadata + artwork, 30-second preview streams. Not downloadable.
+- **Apple iTunes Search API** – metadata and artwork only. Its 30-second previews are deliberately not playable in Pocket Tunr.
+- **Audius** – full-length streams for tracks the provider marks streamable; catalogue and availability vary by track and territory.
 - **Jamendo** – free licensed full-length tracks, downloads where the artist allows. Needs a free client ID:
   https://devportal.jamendo.com -> create app -> paste the client ID in Pocket Tunr > Settings.
-- Tracks with no playable source are shown as "Unavailable". Add providers by implementing `MusicProvider`
+- Only playable full-length streams are offered for playback; preview-only sources are not treated as songs. Full-length commercial catalogues require provider licensing. Tracks with no playable source are shown as "Unavailable". Add providers by implementing `MusicProvider`
   (data/Providers.kt) and registering it in `Providers`.
 
 ## Build the APK from your phone (GitHub Actions, free)
@@ -35,3 +36,8 @@ It needs a Gradle wrapper; if it complains, use the GitHub route above.
 
 ## Windows desktop build
 A matching black-and-red Windows desktop companion is included in `desktop/`. See `README-WINDOWS.md`. The GitHub Actions workflow builds both the Android APK and Windows portable EXE and uploads them as separate artifacts.
+
+## Product limitations
+- Full-length playback is available only when a provider supplies an authorized full stream. This does not guarantee every commercial Bollywood, Telugu, Tamil or international release.
+- FLAC/lossless quality, synchronized lyrics and an in-app device picker require provider/metadata integration and are not yet implemented merely by the visual redesign.
+- The app is free to listeners; no Premium paywall is included.
