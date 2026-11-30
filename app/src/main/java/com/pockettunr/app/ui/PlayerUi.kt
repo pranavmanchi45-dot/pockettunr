@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
@@ -64,6 +65,7 @@ fun FullPlayer() {
     val maxVol = remember { audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).toFloat() }
     var vol by remember { mutableFloatStateOf(audio.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat()) }
     var showQueue by remember { mutableStateOf(false) }
+    var showLyrics by remember { mutableStateOf(false) }
     var drag by remember { mutableStateOf<Float?>(null) }
     val scale by animateFloatAsState(if (Playback.playing) 1f else 0.9f, tween(500), label = "art")
     val dur = Playback.duration.coerceAtLeast(1L).toFloat()
@@ -77,14 +79,20 @@ fun FullPlayer() {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton({ Nav.fullPlayer = false }) { Icon(Icons.Filled.KeyboardArrowDown, "Close", Modifier.size(32.dp)) }
             Text("NOW PLAYING", Modifier.weight(1f), color = Grey, fontSize = 12.sp, letterSpacing = 2.sp, textAlign = TextAlign.Center)
-            IconButton({ showQueue = !showQueue }) {
+            TextButton(onClick = { showLyrics = !showLyrics; if (showLyrics) showQueue = false }) {
+                Text("LYRICS", color = if (showLyrics) Red else Grey, fontWeight = FontWeight.Bold)
+            }
+            IconButton({ showQueue = !showQueue; if (showQueue) showLyrics = false }) {
                 Icon(Icons.AutoMirrored.Filled.QueueMusic, "Queue", tint = if (showQueue) Red else Color.White)
             }
         }
 
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            if (showQueue) QueueList(Modifier.fillMaxSize())
-            else Art(t.artwork, Modifier.size(minOf(maxWidth, maxHeight)).scale(scale), 16.dp)
+            when {
+                showQueue -> QueueList(Modifier.fillMaxSize())
+                showLyrics -> LyricsPanel(t)
+                else -> Art(t.artwork, Modifier.size(minOf(maxWidth, maxHeight)).scale(scale), 16.dp)
+            }
         }
 
         Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -143,6 +151,80 @@ fun FullPlayer() {
             }
         }
         Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun LyricsPanel(track: Track) {
+    var lyrics by remember(track.key) { mutableStateOf<TrackLyrics?>(null) }
+    var loading by remember(track.key) { mutableStateOf(true) }
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(track.key) {
+        loading = true
+        lyrics = LyricsRepository.fetch(track)
+        loading = false
+    }
+
+    val data = lyrics
+    val activeIndex = data?.lines?.indexOfLast { it.timeMs <= Playback.position } ?: -1
+    LaunchedEffect(activeIndex, data?.lines?.size) {
+        if (activeIndex >= 0) listState.animateScrollToItem(activeIndex)
+    }
+
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("LYRICS", color = Red, fontSize = 11.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(12.dp))
+        when {
+            loading -> {
+                CircularProgressIndicator(color = Red)
+                Spacer(Modifier.height(12.dp))
+                Text("Finding lyrics…", color = Grey)
+            }
+            data == null || data.isEmpty -> {
+                Text("Lyrics not found", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(6.dp))
+                Text("There are no available lyrics for this track yet.", color = Grey, textAlign = TextAlign.Center)
+            }
+            data.isSynced -> {
+                Text("SYNCED LYRICS  •  LRCLIB", color = Grey, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(vertical = 32.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    itemsIndexed(data.lines) { index, line ->
+                        Text(
+                            line.text,
+                            color = if (index == activeIndex) Color(0xFFFF6B55) else Color.White.copy(alpha = if (index < activeIndex) 0.42f else 0.68f),
+                            fontSize = if (index == activeIndex) 23.sp else 18.sp,
+                            fontWeight = if (index == activeIndex) FontWeight.Bold else FontWeight.Medium,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().clickable { Playback.seek(line.timeMs) }.padding(horizontal = 8.dp)
+                        )
+                    }
+                }
+            }
+            else -> {
+                Text("PLAIN LYRICS  •  LRCLIB", color = Grey, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                Spacer(Modifier.height(10.dp))
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+                    item {
+                        Text(
+                            data.plainText.orEmpty(),
+                            color = Color.White,
+                            fontSize = 18.sp,
+                            lineHeight = 29.sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
