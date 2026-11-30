@@ -5,6 +5,7 @@ MONOLITH × CHROMA: a dark editorial music experience with stretched display typ
 ## Music sources (all legitimate)
 - **Apple iTunes Search API** – metadata and artwork only. Its 30-second previews are deliberately not playable in Pocket Tunr.
 - **Audius** – full-length streams for tracks the provider marks streamable; catalogue and availability vary by track and territory.
+- **Internet Archive** – searches audio items and only offers files when the item metadata explicitly declares a supported Creative Commons or public-domain licence. This is an archival/independent catalogue, not a complete commercial music catalogue.
 - **Jamendo** – free licensed full-length tracks, downloads where the artist allows. Needs a free client ID:
   https://devportal.jamendo.com -> create app -> paste the client ID in Pocket Tunr > Settings.
 - Only playable full-length streams are offered for playback; preview-only sources are not treated as songs. Full-length commercial catalogues require provider licensing. Tracks with no playable source are shown as "Unavailable". Add providers by implementing `MusicProvider`
@@ -39,5 +40,5 @@ A matching black-and-red Windows desktop companion is included in `desktop/`. Se
 
 ## Product limitations
 - Full-length playback is available only when a provider supplies an authorized full stream. This does not guarantee every commercial Bollywood, Telugu, Tamil or international release.
-- FLAC/lossless quality, synchronized lyrics and an in-app device picker require provider/metadata integration and are not yet implemented merely by the visual redesign.
+- Jamendo format selection requests MP3 96k, MP3 VBR, OGG or FLAC where the track provides that format. Audius and Internet Archive use source-provided formats. Synchronized lyrics and an in-app device picker still require additional provider integration.
 - The app is free to listeners; no Premium paywall is included.
