@@ -8,22 +8,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 
-val Red = Color(0xFFD51B86)
-val Black = Color(0xFF4B0754)
-val Charcoal = Color(0xFF741267)
-val Surface2 = Color(0xFF8B176F)
-val Grey = Color(0xFFE4B9DA)
+// MONOLITH × CHROMA: obsidian editorial surfaces with adaptive-spectrum accents.
+val Red = Color(0xFFB5E64B) // Kept as the legacy accent token; now acid lime.
+val Black = Color(0xFF080808)
+val Charcoal = Color(0xFF17151C)
+val Surface2 = Color(0xFF25212D)
+val Grey = Color(0xFFAAA5B3)
+val Lime = Color(0xFFB5E64B)
+val Magenta = Color(0xFFE51B9B)
+val Violet = Color(0xFF6525B8)
+val Cyan = Color(0xFF00D9FF)
+val Bone = Color(0xFFF5F5F0)
 
 @Composable
 fun PocketTunrTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = darkColorScheme(
-            primary = Red, onPrimary = Color.White, secondary = Red,
-            background = Black, onBackground = Color.White,
-            surface = Charcoal, onSurface = Color.White,
+            primary = Lime, onPrimary = Black,
+            secondary = Magenta, onSecondary = Color.White,
+            tertiary = Cyan, onTertiary = Black,
+            background = Black, onBackground = Bone,
+            surface = Charcoal, onSurface = Bone,
             surfaceVariant = Surface2, onSurfaceVariant = Grey
         )
     ) {
-        Surface(Modifier.fillMaxSize(), color = Black, contentColor = Color.White) { content() }
+        Surface(Modifier.fillMaxSize(), color = Black, contentColor = Bone) { content() }
     }
 }
