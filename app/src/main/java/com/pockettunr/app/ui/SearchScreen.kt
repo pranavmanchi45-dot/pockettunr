@@ -1,5 +1,7 @@
 package com.pockettunr.app.ui
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -20,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -35,6 +38,7 @@ private val genres = listOf(
 
 @Composable
 fun SearchScreen() {
+    val context = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
     var active by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableIntStateOf(0) }
@@ -100,6 +104,17 @@ fun SearchScreen() {
                     )
                 }
             }
+            OutlinedButton(
+                onClick = {
+                    val spotifyUri = Uri.parse("spotify:search:${Uri.encode(active)}")
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, spotifyUri))
+                    } catch (_: Exception) {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://open.spotify.com/search/${Uri.encode(active)}")))
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+            ) { Text("Search “$active” on Spotify Free") }
             Async(active, { Providers.search(active) }) { r ->
                 val pls = Library.playlists.filter { it.name.contains(active, true) }
                 val nothing = r.tracks.isEmpty() && r.albums.isEmpty() && r.artists.isEmpty() && pls.isEmpty()
