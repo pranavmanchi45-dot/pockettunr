@@ -20,7 +20,7 @@ data class TrackLyrics(
 }
 
 object LyricsRepository {
-    private val timestamp = Regex("""\\[(\\d{1,2}):(\\d{2})(?:[.:](\\d{1,3}))?]""")
+    private val timestamp = Regex("""\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?]""")
 
     suspend fun fetch(track: Track): TrackLyrics? = withContext(Dispatchers.IO) {
         if (track.title.isBlank() || track.artist.isBlank()) return@withContext null
